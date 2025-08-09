@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+actor Oferente
+
+rectangle "Sistema de Licitaciones" {
+  
+  usecase "Registrar usuario validando RUC" as UC1
+  usecase "Consultar automáticamente\nSRI, Supercias, SERCOP" as UC1_2
+  
+  usecase "Consultar procesos de licitación\n(SERCOP) con filtros" as UC2
+  
+  
+  usecase "Subir propuesta de licitación" as UC3
+  
+  usecase "Generar checklist de requerimientos" as UC4
+  
+  usecase "Analizar riesgos en propuesta" as UC5
+  usecase "Recomendaciones de mejora" as UC5_4
+  
+  usecase "Preguntar sobre licitación o mi propuesta" as UC6
+
+}
+
+Oferente --> UC1
+Oferente --> UC2
+Oferente --> UC3
+Oferente --> UC4
+Oferente --> UC5
+Oferente --> UC6
+
+' Includes obligatorios
+
+actor "SRI, SUPERCIAS" as SER
+UC1 <-- SER
+
+
+
+
+
+' Extends opcionales
+UC5 .> UC5_4 : <<extend>>
+
+@enduml

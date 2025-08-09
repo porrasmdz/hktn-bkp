@@ -1,0 +1,29 @@
+@startuml
+|Usuario|
+start
+:Click en "Registro";
+:Ingresar correo y clave;
+
+repeat
+  :Registrar RUC;
+  |Sistema|
+  :Validar RUC ingresado (SRI, Supercias, SERCOP);
+  if (RUC válido?) then (Sí)
+    |Sistema|
+    :Guardar RUC válido;
+  else (No)
+    |Sistema|
+    :Mostrar error;
+  endif
+repeat while (Desea agregar otro RUC?) 
+
+|Sistema|
+if (Al menos 1 RUC válido registrado?) then (Sí)
+  :Completar registro;
+  
+else (No)
+  |Sistema|
+  :Mostrar error;
+endif
+stop
+@enduml

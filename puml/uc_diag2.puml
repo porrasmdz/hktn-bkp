@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+actor Licitador
+
+rectangle "Sistema de Licitaciones" {
+
+  usecase "Consultar procesos de licitación" as UC1
+  
+  usecase "Consultar detalle de mi proceso de licitación" as UC4
+
+  usecase "Evaluar propuestas recibidas" as UC2
+  
+  usecase "Consultar perfiles de propuesta" as UC3_1
+}
+
+Licitador --> UC1
+Licitador --> UC2
+Licitador --> UC3_1
+Licitador --> UC4
+
+
+
+@enduml

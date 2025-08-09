@@ -1,0 +1,28 @@
+@startuml
+|Oferente|
+start
+:Ingresar al sistema con correo y clave;
+:Filtrar o consultar un proceso preferido;
+:Visualizar detalles del proceso;
+
+|Sistema|
+if (Oferente hace clic en "Subir propuesta"?) then (Sí)
+  :Mostrar interfaz para subir documentos;
+  :Generar checklist de requerimientos;
+  :Mostrar resultados de cumplimiento (cumple/no cumple/revisar);
+else (No)
+  stop
+endif
+
+|Oferente|
+:Revisar checklist generado;
+if (Desea hacer preguntas?) then (Sí)
+  :Enviar preguntas sobre la propuesta;
+  |Sistema|
+  :Responder preguntas;
+endif
+|Oferente|
+:Corrige propuesta;
+stop
+@enduml
+

@@ -1,0 +1,22 @@
+@startuml
+|Oferente|
+start
+:Ingresar al sistema con correo y clave;
+:Filtrar o consultar un proceso preferido;
+:Visualizar detalles del proceso;
+
+|Sistema|
+if (Oferente hace clic en "Armar propuesta guiada"?) then (Sí)
+  :Mostrar checklist de tareas por categoría:
+  - Legal
+  - Técnica
+  - Económica;
+  :Indicar instrucciones para cumplir cada tarea;
+else (No)
+  stop
+endif
+
+|Oferente|
+:Revisar y seguir las instrucciones;
+stop
+@enduml

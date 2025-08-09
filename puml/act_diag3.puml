@@ -1,0 +1,30 @@
+@startuml
+|Licitador|
+start
+:Ingresar al sistema con correo y clave;
+:Click en Evaluar Propuestas;
+:Ingresar link de la licitación;
+
+|Sistema|
+if (Licitación ya fue scrapeada?) then (No)
+  :Scrapear archivos y datos desde SERCOP;
+else (Sí)
+  :Mostrar Licitación existente;
+endif
+
+|Licitador|
+:Subir archivo ZIP con propuestas;
+
+|Sistema|
+:Generar perfil para cada propuesta con:
+- Empresa
+- Fecha de entrega
+- Puntaje
+- Presupuesto, etc...;
+|Sistema|
+:Resumir perfiles de propuestas en dashboard;
+
+|Licitador|
+:Revisar perfiles generados;
+stop
+@enduml

@@ -1,3 +1,6 @@
+# Docs de Información y Documentación: https://docs.google.com/document/d/1CnZ458AMz_fTvjSzYZlj9kzHgPD2BMzr7eZ9inGuTGI/edit?tab=t.0
+# Sheets de Requerimientos: https://docs.google.com/spreadsheets/d/1gcYLzk28oNknS2nv1f1iruGlzLZB18JvWpRTqJBFfCU/edit?gid=0#gid=0
+
 # Proyecto: Sistema IA para Análisis de Documentos de Licitación
 
 ## 1. Objetivo del Proyecto
