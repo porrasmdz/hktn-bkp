@@ -163,15 +163,62 @@ Desarrollar el dashboard comparativo para visualizar las diferencias clave entre
 
 ```python
 # Esenciales únicamente
-streamlit==1.29.0
-langchain==0.1.0
-langchain-openai==0.0.5
-openai==1.6.1
-pdfplumber==0.10.3
-pandas==2.1.4
-requests==2.31.0
-python-dotenv==1.0.0
-plotly==5.17.0
+# ai_litigation_agent_wizard
+
+Sistema IA para análisis de documentos de licitación: RAG (Chroma) + herramientas MCP + ontología JSON. Diseño simple, elegante y escalable a multi-agente.
+
+## Arquitectura por capas (MVC ligero)
+- Views (UI): Streamlit demo, sin lógica de negocio.
+- Controllers: orquestan MCP(pdf) → RAG(ingesta) → Agent(LLM+Tools) → Repository(SQLite).
+- Agents: LangChain + OpenAI (function-calling) con tools:
+   - doc_retriever (RAG, doc actual), standard_retriever (RAG, estándar),
+   - mcp_validate_ruc, mcp_search (MCP).
+   - Política: checklist de herramientas, citas [doc|std], “sin evidencia” cuando aplique.
+- Services: mcp_pdf (extracción), rag (Chroma+Embeddings), mcp_tools (RUC/Search).
+- Repository: SQLite para historial (analyses, comparisons). Chroma persiste aparte (.chroma).
+- Ontología: JSON para guiar intención y etiquetar secciones en RAG.
+
+## Flujos
+1) Ingesta estándar
+- Subir PDF → mcp_pdf → texto → rag.ingest(meta: tipo=standard, version=VX).
+
+2) Analizar documento
+- Subir PDF → mcp_pdf → texto → rag.ingest(meta: tipo=pliego|propuesta|contrato).
+- Agent usa doc_retriever (+standard si aplica), mcp_validate_ruc si hay RUC, mcp_search opcional.
+- Salida con citas y checklist. Persistencia en SQLite.
+
+3) Comparar propuestas (A vs B)
+- Subir A/B → mcp_pdf → textos → rag.ingest A/B.
+- Agent usa doc_retriever_a/b (+ standard). Salida tabla de diferencias + checklist.
+
+## Ontología (JSON)
+- Uso: en prompt del sistema, en heurística de etiquetado “section” y como hints en tools.
+- Ejemplo:
+```json
+{
+   "sections": { "Legal": ["garantía","multa"], "Técnica": ["materiales"], "Económica": ["presupuesto"] },
+   "entities": ["Contratista","RUC","Garantía"],
+   "relations": ["requiere","contradice","cumple_con","desvía_de_estándar"],
+   "tool_hints": { "mcp_validate_ruc": ["RUC"], "mcp_search": ["norma","ley"] }
+}
 ```
 
-**Solo 9 librerías** - Máxima simplicidad para hackathon
+## Reducción de alucinaciones
+- RAG con filtros por metadatos (doc_id, tipo, version, section).
+- Citas obligatorias [doc|std], “sin evidencia” si no se encuentra soporte.
+- Nota de verificación automática si faltan citas.
+
+## .env
+- OPENAI_API_KEY, OPENAI_MODEL, EMBEDDING_MODEL
+- MCP_PDF_URL, MCP_VALIDATE_RUC_URL, MCP_SEARCH_URL
+- CHROMA_PERSIST_DIR, CHROMA_COLLECTION
+- DATABASE_PATH, MAX_UPLOAD_SIZE_MB, SUPPORTED_FILE_TYPES
+
+## Instalación (Windows)
+- python -m venv .venv && .\.venv\Scripts\activate
+- pip install -r requirements.txt
+- copy .env.example .env
+- streamlit run src/views/app.py
+
+## Escalabilidad a multi-agente (futuro)
+- Fabrica de agentes con tools inyectables; Router/Registry para agentes Legal/Técnico/Económico sin tocar services/controllers.
