@@ -3,17 +3,55 @@ import json
 from typing import Dict, Any
 
 DEFAULT_ONTOLOGY: Dict[str, Any] = {
+    # Secciones para clasificar requisitos y documentos
     "sections": {
-        "Legal": ["garantía", "multa", "plazo", "penalidad"],
-        "Técnica": ["material", "especificación", "procedimiento", "obra"],
-        "Económica": ["presupuesto", "pago", "precio", "oferta"],
+        "Legal": [
+            "is_ruc_registered", "is_sercop_registered", "is_supercias_enabled",
+            "agrees_conditions", "agrees_advances"
+        ],
+        "Técnica": [
+            "has_materials", "has_team", "has_certs", "has_sercop_experience"
+        ],
+        "Económica": [
+            "within_budget", "finantial_solvence", "within_location"
+        ]
     },
-    "entities": ["Contratista", "RUC", "Garantía", "Plazo"],
-    "relations": ["requiere", "contradice", "cumple_con", "desvía_de_estándar"],
+    # Entidades relevantes del modelo lógico
+    "entities": [
+        "User", "CompanyProfile", "LicitationProfile", "ProposalProfile",
+        "LicitationRequirement", "ProposaLicitationRequirement"
+    ],
+    # Relaciones clave en el proceso de licitación
+    "relations": [
+        "pertenece_a",           # Relación compañía-usuario
+        "participa_en",          # Propuesta vinculada a licitación
+        "verifica_requisito",    # Propuesta verifica un requerimiento
+        "cumple_con",            # Cumplimiento de requisito
+        "no_cumple_con"          # Incumplimiento
+    ],
+    # Herramientas o acciones que puede usar el agente
     "tool_hints": {
-        "validate_ruc": ["RUC", "Contratista"],
-        "search": ["norma", "ley", "reglamento"],
+        "validate_ruc": ["is_ruc_registered"],
+        "check_budget": ["within_budget"],
+        "check_location": ["within_location"],
+        "check_experience": ["has_sercop_experience"],
+        "check_certifications": ["has_certs"]
     },
+    # Métricas booleanas que el agente debe evaluar
+    "metrics": [
+        "is_ruc_registered",
+        "is_sercop_registered",
+        "is_supercias_enabled",
+        "has_sercop_experience",
+        "agrees_conditions",
+        "has_materials",
+        "has_team",
+        "has_certs",
+        "within_budget",
+        "finantial_solvence",
+        "within_location",
+        "agrees_advances"
+    ]
 }
 
 def load_ontology(json_str: str | None) -> Dict[str, Any]:
