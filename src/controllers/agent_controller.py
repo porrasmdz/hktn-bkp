@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import Optional, Dict, Any
 
 from src.ontology import load_ontology
-from src.services.mcp_pdf import extract_text
+from src.services.pdf import extract_text
 from src.services.rag import get_vs, ingest_text
 from src.agents.agent_builder import build_agent_with_context, make_retriever_tools, default_toolkit
 
@@ -24,7 +24,7 @@ def _enforce_evidence(text: str) -> str:
     return t
 
 
-def analyze_pdf_via_mcp(
+def analyze_pdf(
     file_bytes: bytes,
     filename: str,
     ruc: Optional[str] = None,
@@ -57,7 +57,7 @@ def analyze_pdf_via_mcp(
     return _enforce_evidence(output)
 
 
-def compare_pdfs_via_mcp(
+def compare_pdfs(
     file_a: bytes,
     name_a: str,
     file_b: bytes,

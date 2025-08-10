@@ -55,11 +55,5 @@ def make_retriever_tools(vs, doc_id: str, std_version: Optional[str] = None):
 
 
 def default_toolkit(include_ruc: bool = True, include_search: bool = True):
-    from src.services.mcp_tools import make_validate_ruc_tool, make_search_tool
-
-    tools = []
-    if include_ruc:
-        tools.append(make_validate_ruc_tool())
-    if include_search:
-        tools.append(make_search_tool())
-    return tools
+    # External tools disabled; rely on retriever tools only
+    return []
