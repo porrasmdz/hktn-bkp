@@ -1,0 +1,172 @@
+@startuml
+!define table(x) class x << (T,#FFAAAA) >>
+hide methods
+hide stereotypes
+
+' ========================
+' ENTIDADES
+' ========================
+table(SERCOP_scraping_data) {
+  + id : int
+  + ruc: string
+  + data : string
+  + created_at : datetime
+  + updated_at : datetime
+}
+table(SERCOP_providers_scraping_data) {
+  + id : int
+  + ruc: string
+  + data : string
+  + created_at : datetime
+  + updated_at : datetime
+}
+table(SUPERCIAS_scraping_data) {
+  + id : int
+  + ruc: string
+  + data : string
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(User) {
+  + id : int
+  + email : string
+  + password : string
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(CompanyProfile) {
+  + id : int
+  + user_id : int
+  + ruc : string
+  + social_reason : string
+  + legal_situation : string
+  + constitution_date : datetime
+  + company_type : string
+  + country : string
+  + city : string
+  + region : string
+  + province : string
+  + canton : string
+  + main_economic_activity : string
+  + suscripted_capital : number
+  + supercias_compliant : boolean
+  + sri_compliant : boolean
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(LicitationProfile) {
+  + id : int
+  + entity : string
+  + modality : string
+  + code : string
+  + status : string
+  + object : string
+  + reference_budget : number
+  + country : string
+  + province : string
+  + city : string
+  + canton : string
+  + address : string
+  + responsible_name : string
+  + responsible_email : string
+  + reference_link : string
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(LicitationDate) {
+  + id : int
+  + licitation_id : int
+  + name : string
+  + start_date : datetime
+  + end_date : datetime
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(LicitationProduct) {
+  + id : int
+  + licitation_id : int
+  + product_code : string
+  + name : string
+  + description : string
+  + measure_unit : string
+  + amount : number
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(LicitationRequirement) {
+  + id : int
+  + licitation_id : int
+  + name : string
+  + description : string
+  + type : 'legal' | 'economic' | 'technic'
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(LicitationFile) {
+  + id : int
+  + licitation_id : int
+  + path : string
+  + vector_db_filter : string
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(ProposalProfile) {
+  + id : int
+  + licitation_id : int
+  + company_id : int
+  
+  + is_ruc_registered : boolean
+  + is_sercop_registered : boolean
+  + is_supercias_enabled : boolean
+  + has_sercop_experience : boolean
+  + agrees_conditions : boolean
+  + has_materials : boolean
+  + has_team : boolean
+  + has_certs : boolean
+  + within_budget : boolean
+  + finantial_solvence : boolean
+  + within_location : boolean
+  + agrees_advances : boolean
+  
+  + created_at : datetime
+  + updated_at : datetime
+}
+
+table(ProposaLicitationRequirement) {
+  + id : int
+  + licitation_requirement_id : int
+  + proposal_id : int
+  + status: 'comppliant' | 'not_comppliant' | 'not_found' 
+  + suggestion : string
+  + created_at : datetime
+  + updated_at : datetime
+}
+' ========================
+' RELACIONES
+' ========================
+
+User "1" -- "N" CompanyProfile 
+CompanyProfile "1" -- "N" ProposalProfile 
+LicitationProfile "1" -- "N" LicitationDate 
+LicitationProfile "1" -- "N" LicitationProduct 
+LicitationProfile "1" -- "N" LicitationRequirement 
+LicitationProfile "1" -- "N" LicitationFile 
+LicitationProfile "1" -- "N" ProposalProfile 
+ProposalProfile "1" -- "N" ProposaLicitationRequirement
+LicitationRequirement "1" -- "N" ProposaLicitationRequirement
+
+SUPERCIAS_scraping_data "N" -- "N" SERCOP_scraping_data
+SUPERCIAS_scraping_data "N" -- "N" SERCOP_providers_scraping_data
+
+SUPERCIAS_scraping_data "1" -- "1" CompanyProfile
+
+
+@enduml
