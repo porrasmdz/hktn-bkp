@@ -75,36 +75,18 @@ Clasificar el texto extraído en las siguientes secciones clave:
 ### 5.1. Validación del RUC (Fuente Externa)
 Validar el RUC de los contratistas a través de un servicio externo confiable (ej. SRI en Ecuador).
 - Asegurar que el RUC sea activo, que la razón social coincida y que el contratista esté habilitado para realizar el trabajo descrito en los pliegos.
-
-### 5.2. Lectura y Extracción de Texto Básica
-Leer y extraer texto estructurado de los documentos PDF (pliegos, propuestas, contratos).
-- Extraer información clave: condiciones legales, requisitos técnicos, condiciones económicas.
 - Asegurarse de manejar tablas, campos clave y contenido no estructurado.
 
 ### 5.3. Clasificación de Secciones Clave
-Clasificar el texto extraído en las siguientes secciones clave:
 - **Condiciones Legales**: Garantías, plazos, multas.
-- **Requisitos Técnicos**: Materiales, procesos, tiempos.
 - **Condiciones Económicas**: Presupuestos, formas de pago.
 
 ### 5.4. Detección de Inconsistencias Básicas
 Detectar vacíos y contradicciones en las propuestas:
 - Comparar presupuestos, plazos, y condiciones con los pliegos de condiciones.
-- Validar que el contrato final refleja lo estipulado en los pliegos.
-
-### 5.5. Comparación de Propuestas
-Generar un resumen comparativo entre las propuestas de los oferentes.
-- Evaluar qué propuesta cumple más requisitos y presenta menos riesgos.
-- Identificar diferencias clave en presupuestos, plazos y condiciones.
 
 ### 5.6. Recomendaciones y Alertas Visuales
-Crear alertas visuales sobre cláusulas faltantes o riesgosas.
-- Usar semáforos o iconos para señalar puntos críticos en las propuestas.
-
-### 5.7. Visualización de Resultados
-Desarrollar el dashboard comparativo para visualizar las diferencias clave entre las propuestas.
 - Mostrar presupuestos, plazos y condiciones de los oferentes de manera clara.
-
 ---
 
 ## 6. Stack Tecnológico Recomendado
@@ -115,32 +97,17 @@ Desarrollar el dashboard comparativo para visualizar las diferencias clave entre
 
 ### 🤖 **IA Mínima**
 - **OpenAI GPT-4** - Análisis y clasificación
-- **LangChain** - Chains básicos
-- **pdfplumber** - Extracción de PDFs
-
 ### 📊 **Visualización**
 - **Streamlit nativo** - Interface integrada
-- **Plotly** - Gráficos básicos
-- **Pandas** - Manipulación de datos
-
 ### 🌐 **APIs**
 - **requests** - Solo para validar RUC
 
----
 
 ## 7. Arquitectura Simplificada para Hackathon
-
-### 🤖 **Agente Único: Document Analyzer**
-**Funciones integradas**:
 - ✅ Extracción de texto de PDFs  
-- 📋 Clasificación en secciones (Legal/Técnica/Económica)
-- 🔍 Validación RUC básica
 - 🚨 Detección de inconsistencias simples
 - 📊 Comparación entre propuestas
-- 📈 Generación de dashboard básico
-
 **Stack mínimo**:
-- `pdfplumber` → Extrae texto
 - `langchain + openai` → Procesa y clasifica todo
 - `streamlit` → Muestra resultados
 - `requests` → Valida RUC
@@ -149,49 +116,35 @@ Desarrollar el dashboard comparativo para visualizar las diferencias clave entre
 
 ## 8. Cronograma Simplificado
 
-| Fase | Actividad | Duración | Prioridad |
-|------|-----------|----------|-----------|
-| 1 | Setup + extracción PDFs básica | 3h | 🔴 Alta |
 | 2 | Agente único con clasificación | 4h | 🔴 Alta |
 | 3 | Validación RUC simple | 2h | 🟡 Media |
-| 4 | Dashboard básico en Streamlit | 4h | 🔴 Alta |
-| 5 | Integración y demo | 2h | 🟡 Media |
-| 6 | Pitch y documentación | 1h | 🟢 Baja |
 
 **Total estimado**: 16 horas de desarrollo
 
----
-
-## 9. Stack Mínimo para Hackathon
-
 ```python
-# Esenciales únicamente
 # ai_litigation_agent_wizard
 
-Sistema IA para análisis de documentos de licitación: RAG (Chroma) + herramientas MCP + ontología JSON. Diseño simple, elegante y escalable a multi-agente.
 
 ## Arquitectura por capas (MVC ligero)
 - Views (UI): Streamlit demo, sin lógica de negocio.
-- Controllers: orquestan MCP(pdf) → RAG(ingesta) → Agent(LLM+Tools) → Repository(SQLite).
+- Controllers: orquestan PDF local → RAG(ingesta) → Agent(LLM+Tools) → Repository(SQLite).
 - Agents: LangChain + OpenAI (function-calling) con tools:
-   - doc_retriever (RAG, doc actual), standard_retriever (RAG, estándar),
-   - mcp_validate_ruc, mcp_search (MCP).
+   - doc_retriever (RAG, doc actual), standard_retriever (RAG, estándar).
    - Política: checklist de herramientas, citas [doc|std], “sin evidencia” cuando aplique.
-- Services: mcp_pdf (extracción), rag (Chroma+Embeddings), mcp_tools (RUC/Search).
+- Services: pdf (extracción local), rag (Chroma+Embeddings).
 - Repository: SQLite para historial (analyses, comparisons). Chroma persiste aparte (.chroma).
 - Ontología: JSON para guiar intención y etiquetar secciones en RAG.
 
 ## Flujos
 1) Ingesta estándar
-- Subir PDF → mcp_pdf → texto → rag.ingest(meta: tipo=standard, version=VX).
+- Subir PDF → pdf → texto → rag.ingest(meta: tipo=standard, version=VX).
 
 2) Analizar documento
-- Subir PDF → mcp_pdf → texto → rag.ingest(meta: tipo=pliego|propuesta|contrato).
-- Agent usa doc_retriever (+standard si aplica), mcp_validate_ruc si hay RUC, mcp_search opcional.
+- Subir PDF → pdf → texto → rag.ingest(meta: tipo=pliego|propuesta|contrato).
+- Agent usa doc_retriever (+standard si aplica).
 - Salida con citas y checklist. Persistencia en SQLite.
 
-3) Comparar propuestas (A vs B)
-- Subir A/B → mcp_pdf → textos → rag.ingest A/B.
+- Subir A/B → pdf → textos → rag.ingest A/B.
 - Agent usa doc_retriever_a/b (+ standard). Salida tabla de diferencias + checklist.
 
 ## Ontología (JSON)
@@ -202,7 +155,7 @@ Sistema IA para análisis de documentos de licitación: RAG (Chroma) + herramien
    "sections": { "Legal": ["garantía","multa"], "Técnica": ["materiales"], "Económica": ["presupuesto"] },
    "entities": ["Contratista","RUC","Garantía"],
    "relations": ["requiere","contradice","cumple_con","desvía_de_estándar"],
-   "tool_hints": { "mcp_validate_ruc": ["RUC"], "mcp_search": ["norma","ley"] }
+   "tool_hints": { "validate_ruc": ["RUC"], "search": ["norma","ley"] }
 }
 ```
 
@@ -213,7 +166,6 @@ Sistema IA para análisis de documentos de licitación: RAG (Chroma) + herramien
 
 ## .env
 - OPENAI_API_KEY, OPENAI_MODEL, EMBEDDING_MODEL
-- MCP_PDF_URL, MCP_VALIDATE_RUC_URL, MCP_SEARCH_URL
 - CHROMA_PERSIST_DIR, CHROMA_COLLECTION
 - DATABASE_PATH, MAX_UPLOAD_SIZE_MB, SUPPORTED_FILE_TYPES
 
@@ -222,6 +174,9 @@ Sistema IA para análisis de documentos de licitación: RAG (Chroma) + herramien
 - pip install -r requirements.txt
 - copy .env.example .env
 - streamlit run src/views/app.py
+
+API opcional (FastAPI):
+- uvicorn src.views.api:app --host %API_HOST% --port %API_PORT%
 
 ## Escalabilidad a multi-agente (futuro)
 - Fabrica de agentes con tools inyectables; Router/Registry para agentes Legal/Técnico/Económico sin tocar services/controllers.

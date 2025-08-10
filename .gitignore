@@ -4,4 +4,8 @@ __pycache__/
 app.db
 .env
 .streamlit/
+<<<<<<< HEAD
 .sqlite
+=======
+uploads/
+>>>>>>> 21ba1603d3d45dc0f67c0492122b2a48ee7262e2

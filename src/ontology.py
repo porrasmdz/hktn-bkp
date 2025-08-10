@@ -11,11 +11,10 @@ DEFAULT_ONTOLOGY: Dict[str, Any] = {
     "entities": ["Contratista", "RUC", "Garantía", "Plazo"],
     "relations": ["requiere", "contradice", "cumple_con", "desvía_de_estándar"],
     "tool_hints": {
-        "mcp_validate_ruc": ["RUC", "Contratista"],
-        "mcp_search": ["norma", "ley", "reglamento"],
+        "validate_ruc": ["RUC", "Contratista"],
+        "search": ["norma", "ley", "reglamento"],
     },
 }
-
 
 def load_ontology(json_str: str | None) -> Dict[str, Any]:
     if not json_str:
