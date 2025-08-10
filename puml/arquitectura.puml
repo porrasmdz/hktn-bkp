@@ -8,14 +8,20 @@ Person(oferente, "Oferente", "Empresa que postula en licitaciones")
 Person(licitador, "Licitador", "Institución pública que crea licitaciones")
 
 System_Boundary(s1,"SIGLO - Sistema Inteligente de Gestión de LicitaciOnes") {
-    Container(web, "Frontend Web", "React?", "UI")
+    Container(web, "Frontend Web", "Streamlit", "UI")
     Container(api, "Backend API", "FastAPI", "Lógica negocio, ejecuta workflows, lee del MCP")
     ContainerDb(db, "Base de Datos", "SQLite", "Perfiles de licitaciones, propuestas, compañías")
-    Container(scraper, "Servicio Scraping", "Python/Node", "Obtiene datos desde SERCOP, SRI")
-    Container(ia, "Servicio IA / NLP", "OpenAI / ML", "Análisis y recomendaciones")
+    Container(scraper, "Servicio Scraping", "Pupeteer", "Obtiene datos desde SERCOP, SRI")
 }
   System_Ext(sercop, "SERCOP", "Portal público de licitaciones")
   System_Ext(supercias, "SUPERCIAS", "Portal público con info de compañías")
+System_Boundary(s2,"AI Service") {
+    Container(ia, "Servicio IA / NLP", "Langgraph/ Langchain", "Análisis y recomendaciones")
+    ContainerDb(chroma, "BD Vectorial", "ChromaDB", "Pliegos Vectorizados")
+    System_Ext(openai, "OpenAI", "Completion API y Embeddings")
+
+}
+      
 
 Rel(oferente, web, "")
 Rel(licitador, web, "")
@@ -24,11 +30,11 @@ Rel(api, db, "Queries")
 
 Rel(api, scraper, "")
 Rel(api, ia , "clasificar")
-Rel(scraper, sercop , "extraer_licitaciones")
+Rel(scraper, sercop , "")
 Rel(scraper, supercias , "validar_ruc")
 
 ' data_raw: Genera un diccionario de requeriminetos por tipos Legal, Economico, Tecnico
-Rel(ia, p2 , "genera_requerimientos_de_x_tipo")
+Rel(ia, openai , "")
 
 
 ' enfocado a checklist
@@ -36,10 +42,8 @@ Rel(ia, p2 , "genera_requerimientos_de_x_tipo")
 ' Copia el data_raw y usando el contexto de mi propuesta
 ' asigna a cada requerimiento un estado
 ' Si no tiene un requerimiento en la propuesta, da instrucciones de como incluirlo
-Rel(ia, p3 , "asigna_estado_checklist_y_genera_recomendacion_opcional")
+Rel(ia, chroma , "")
 
-' Le paso el json de lo que ya está clasificado del semaforo, le paso el contexto de mi propuesta
-Rel(ia, p4 , "encuentra_riesgos_o_sugerencias") 'enfocado a propuesta
 
 
 @enduml
