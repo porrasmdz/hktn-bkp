@@ -9,7 +9,7 @@ Person(licitador, "Licitador", "Institución pública que crea licitaciones")
 
 System_Boundary(s1,"SIGLO - Sistema Inteligente de Gestión de LicitaciOnes") {
     Container(web, "Frontend Web", "Streamlit", "UI")
-    Container(api, "Backend API", "FastAPI", "Lógica negocio, ejecuta workflows, lee del MCP")
+    Container(api, "Backend API", "FastAPI", "Lógica negocio, ejecuta workflows")
     ContainerDb(db, "Base de Datos", "SQLite", "Perfiles de licitaciones, propuestas, compañías")
     Container(scraper, "Servicio Scraping", "Pupeteer", "Obtiene datos desde SERCOP, SRI")
 }
