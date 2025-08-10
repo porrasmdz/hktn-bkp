@@ -64,7 +64,7 @@ async def analyze_proposal(
         raise HTTPException(400, detail="Solo PDF")
     data = await file.read()
     # Persist file for later download
-    uploads_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "uploads"))
+    uploads_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads"))
     os.makedirs(uploads_dir, exist_ok=True)
     unique_name = f"{uuid.uuid4().hex}_{file.filename}"
     save_path = os.path.join(uploads_dir, unique_name)

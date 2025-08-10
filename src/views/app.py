@@ -19,7 +19,7 @@ with st.sidebar:
 
 
 tab1, tab2, tab3, tab4 = st.tabs(["Analizar documento", "Comparar propuestas", "Licitaciones", "Historial"]) 
-
+'''
 with tab1:
     st.subheader("Analizar documento (PDF local)")
     ontology_json = st.text_area("Ontología (JSON opcional)")
@@ -40,7 +40,41 @@ with tab1:
                     st.markdown(out)
                     save_analysis(up.name, out)
                 except Exception as e:
-                    st.error(f"Error: {e}")
+                    st.error(f"Error: {e}")'''
+
+with tab1:
+    import requests
+    
+    st.subheader("Analizar documento (PDF via API)")
+    ontology_json = st.text_area("Ontología (JSON opcional)")
+    tipo = st.selectbox("Tipo de documento", ["pliego", "propuesta", "contrato"], index=1)
+    ruc = st.text_input("RUC (opcional)")
+    std_version = st.text_input("Versión estándar (opcional)")
+
+    up = st.file_uploader("Subir PDF", type=["pdf"])
+    if st.button("Analizar", disabled=not up):
+        if up is None:
+            st.error("Sube un PDF primero")
+        else:
+            api_base = settings.API_BASE_URL or f"http://{settings.API_HOST}:{settings.API_PORT}"
+            try:
+                files = {"file": (up.name, up, "application/pdf")}
+                data = {
+                    "licitation_id": 1,  # Temporal, luego se asigna en backend
+                    "company_id": 1      # Temporal, luego se asigna en backend
+                }
+                with st.spinner("Enviando a la API..."):
+                    r = requests.post(f"{api_base}/proposals/analyze", files=files, data=data, timeout=60)
+                    r.raise_for_status()
+                    resp = r.json()
+                    st.success("Análisis completado desde API")
+                    st.write("Proposal ID:", resp.get("proposal_id"))
+                    st.markdown("### Analysis")
+                    st.markdown(resp.get("analysis", ""))
+                    st.markdown("### Evaluation")
+                    st.json(resp.get("evaluation", {}))
+            except Exception as e:
+                st.error(f"Error llamando a la API: {e}")
 
 with tab2:
     st.subheader("Comparar propuestas (PDFs locales)")
