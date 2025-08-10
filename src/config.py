@@ -1,5 +1,4 @@
 import os
-from dataclasses import dataclass
 
 
 def _env_list(name: str, default: str = ""):
@@ -9,7 +8,6 @@ def _env_list(name: str, default: str = ""):
     return [x.strip() for x in raw.split(",") if x.strip()]
 
 
-@dataclass
 class Settings:
     PROJECT_NAME: str = "ai_litigation_agent_wizard"
 
