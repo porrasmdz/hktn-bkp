@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 from app.repository import companies
 from app.components import dialogs
-
+from pages import login
 db = companies
 company_dialog = dialogs.create_company_dialog
 users_dialog = dialogs.create_user_dialog
@@ -11,26 +11,9 @@ st.set_page_config(
     page_title="SIGLO| Inicio",
 )
 
-def main():
-    st.title("Compañías")
 
-    paged_companies = db.list_company_profiles(fields=["*"], filters={}, limit=100, page=1)
-    companies = paged_companies.data
-
-    if companies:
-        df = pd.DataFrame(companies)
-        columns_to_show = ["id", "ruc", "social_reason"]
-        df = df[columns_to_show]
-        st.dataframe(df)
-    else:
-        st.write("No hay compañías registradas.")
-
-    if st.button("Agregar Nueva Compañía"):
-        company_dialog()
-    if st.button("Agregar Nuevo Usuario"):
-        users_dialog()
 def access():
-    st.title("SIGLO | Acceso")
+    st.title("SIGLO")
 
     if "user_role" not in st.session_state:
         st.session_state.user_role = None
@@ -38,16 +21,18 @@ def access():
     with st.expander("Acceso", expanded=True):
         if st.button("Acceder como Licitador"):
             st.session_state.user_role = "licitador"
-            st.rerun()  
+            st.switch_page("pages/login.py")
         if st.button("Acceder como Oferente"):
             st.session_state.user_role = "oferente"
-            st.rerun()  
-
+            st.switch_page("pages/login.py")
    
-    if st.session_state.user_role:
-        st.success(f"Has seleccionado: {st.session_state.user_role}")
-        st.write(f"Redirigiendo a la página de login para {st.session_state.user_role}...")
-        
 
 if __name__ == "__main__":
-    access()
+    pages = [
+        st.Page(access, title="Inicio"),
+        st.Page("pages/login.py", title="Inicio de Sesión"),
+        st.Page("pages/register.py", title="Registro"),
+        
+        st.Page("pages/home.py", title="App")]
+    pg = st.navigation(pages, position="top")
+    pg.run()
