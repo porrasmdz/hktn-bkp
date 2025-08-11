@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Dict, Any, Iterable, List, Optional
+from typing import Dict, Any, List, Optional
 import hashlib
 
 from langchain_openai import OpenAIEmbeddings

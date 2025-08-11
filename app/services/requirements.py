@@ -2,22 +2,22 @@ from __future__ import annotations
 from typing import List, Dict, Any
 from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate
-
+import json
 from app.config import settings
 
 
 PROMPT = ChatPromptTemplate.from_messages([
-    ("system", "Extrae una lista de requerimientos en JSON. Cada item: {name, description, type} donde type ∈ ['legal','technic','economic']"),
-    ("user", "Texto (primeras páginas del pliego):\n{content}\n\nDevuelve SOLO JSON: { 'requirements': [ { 'name': '...', 'description': '...', 'type': 'legal|technic|economic' }, ... ] }"),
+    ("system", "Extrae una lista de requerimientos en JSON. Cada item: {{name, description, type}} donde type ∈ ['legal','technic','economic']"),
+    ("user", 'Texto (primeras páginas del pliego):\n{content}\n\nDevuelve SOLO JSON: {{"requirements": [ {{"name": "...", "description": "...", "type": "legal|technic|economic" }}, ... ] }}. Pero no como markdown, para texto plano. Si lo envias como markdown se muere un gatito'),
 ])
 
 
 def generate_requirements_from_text(text: str) -> List[Dict[str, Any]]:
-    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key=settings.OPENAI_API_KEY)
+    print('aun no paso')
+    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
     msgs = PROMPT.format_messages(content=text[:8000])
     res = llm.invoke(msgs)
-    raw = res.content if hasattr(res, "content") else str(res)
-    import json
+    raw = res.content if hasattr(res, "content") else res
     try:
         data = json.loads(raw)
         items = data.get("requirements", [])
@@ -40,5 +40,6 @@ def generate_requirements_from_text(text: str) -> List[Dict[str, Any]]:
                 "type": t,
             })
         return out
-    except Exception:
+    except Exception as e:
+        print(f"Error: {e}")
         return []
