@@ -1,5 +1,5 @@
 import streamlit as st
-
+import requests
 from src.config import settings
 from src.controllers.agent_controller import analyze_pdf, compare_pdfs
 from src.repository.db import save_analysis, list_analyses, save_comparison, list_comparisons
@@ -43,8 +43,6 @@ with tab1:
                     st.error(f"Error: {e}")'''
 
 with tab1:
-    import requests
-    
     st.subheader("Analizar documento (PDF via API)")
     ontology_json = st.text_area("Ontología (JSON opcional)")
     tipo = st.selectbox("Tipo de documento", ["pliego", "propuesta", "contrato"], index=1)

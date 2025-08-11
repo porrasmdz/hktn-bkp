@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Optional, Dict, Any
+from typing import Optional
 
 from app.ontology import load_ontology
 from app.services.pdf import extract_text

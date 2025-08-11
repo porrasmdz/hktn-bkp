@@ -53,8 +53,7 @@ def get_licitation(lic_id: int):
         raise HTTPException(404)
     return l
 
-
-@app.post("/proposals/analyze")
+'''@app.post("/proposals/analyze")
 async def analyze_proposal(
     licitation_id: int = Form(...),
     company_id: int = Form(...),
@@ -76,7 +75,45 @@ async def analyze_proposal(
     score = int(eval_res.get("score", 0))
     prop_id = repo.create_proposal(licitation_id, company_id, out, score=score, file_name=file.filename, file_path=save_path)
     repo.save_requirements_from_eval(licitation_id, prop_id, eval_res)
+    return {"proposal_id": prop_id, "analysis": out, "evaluation": eval_res}'''
+
+@app.post("/proposals/analyze")
+async def analyze_proposal(
+    licitation_id: int = Form(...),
+    company_id: int = Form(...),
+    file: UploadFile = File(...),
+):
+    if file.content_type != "application/pdf":
+        raise HTTPException(400, detail="Solo PDF")
+
+    data = await file.read()
+
+    uploads_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads/proposers"))
+    os.makedirs(uploads_dir, exist_ok=True)
+
+    name, ext = os.path.splitext(file.filename)
+    save_path = os.path.join(uploads_dir, file.filename)
+    count = 1
+
+    while os.path.exists(save_path):
+        save_path = os.path.join(uploads_dir, f"{name}({count}){ext}")
+        count += 1
+
+    with open(save_path, "wb") as f:
+        f.write(data)
+
+    out = analyze_pdf(data, file.filename, tipo="propuesta")
+    eval_res = evaluate_proposal_against_checklist(out)
+    score = int(eval_res.get("score", 0))
+
+    prop_id = repo.create_proposal(
+        licitation_id, company_id, out, score=score,
+        file_name=os.path.basename(save_path), file_path=save_path
+    )
+    repo.save_requirements_from_eval(licitation_id, prop_id, eval_res)
+
     return {"proposal_id": prop_id, "analysis": out, "evaluation": eval_res}
+
 
 
 @app.get("/licitations/{lic_id}/ranking")
