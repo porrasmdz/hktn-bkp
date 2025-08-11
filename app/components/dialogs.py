@@ -13,8 +13,8 @@ def create_company_dialog():
 
     if selection == "-- Seleccione un usuario --":
         st.warning("Por favor, seleccione un usuario para continuar.")
-        return  # Detener aquí porque no se seleccionó un usuario válido
-
+        return 
+    
     user_id = int(selection.split("ID: ")[1].rstrip(")"))
 
     ruc = st.text_input("RUC")
@@ -56,3 +56,33 @@ def create_company_dialog():
             st.rerun()
         else:
             st.error("Error al crear la compañía.")
+
+@st.dialog("Crear Nuevo Usuario")
+def create_user_dialog():
+    email = st.text_input("Email")
+    password = st.text_input("Contraseña", type="password")
+    password_confirm = st.text_input("Confirmar Contraseña", type="password")
+
+    if st.button("Crear Usuario"):
+        if not email:
+            st.warning("El email es obligatorio.")
+            return
+        if not password:
+            st.warning("La contraseña es obligatoria.")
+            return
+        if password != password_confirm:
+            st.warning("Las contraseñas no coinciden.")
+            return
+        
+        new_user = {
+            "email": email,
+            "password": password #HASHEAR, ESTO ES UNA DEMO
+          
+        }
+        
+        created = db.create_users([new_user]) 
+        if created:
+            st.success(f"Usuario con ID {created[0]['id']} creado.")
+            st.rerun()
+        else:
+            st.error("Error al crear el usuario.")
