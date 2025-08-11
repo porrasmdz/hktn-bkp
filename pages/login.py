@@ -1,4 +1,9 @@
+import json
 import streamlit as st
+from app.repository import companies
+get_user  = companies.get_one_user
+
+
 def login_view():
     if "user_role" not in st.session_state.keys() or st.session_state["user_role"] is None:
         st.session_state["user_role"] = "oferente"
@@ -13,11 +18,15 @@ def login_view():
         submitted = st.form_submit_button("Ingresar")
 
     if submitted:
-        if user_email and password: #VALIDAR CON BD
-            st.success(f"Bienvenido, {user_email}!")
-            st.session_state["logged_in"] = True
-            st.session_state["user_email"] = user_email
-            st.switch_page("pages/home.py")
+        if user_email and password: 
+            user = get_user({"email": user_email, "password": password})
+            if user:
+                st.session_state["user"] = json.dumps(user)
+                st.session_state["user_email"] = user["email"]
+                st.success(f"Bienvenido, {user['email']}!")
+                st.rerun()
+            else:
+                st.error("Usuario o contraseña incorrectos.")
         else:
             st.error("Por favor ingrese usuario y contraseña válidos.")
 
