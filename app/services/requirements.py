@@ -8,14 +8,17 @@ from app.config import settings
 
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", "Extrae una lista de requerimientos en JSON. Cada item: {{name, description, type}} donde type ∈ ['legal','technic','economic']"),
-    ("user", 'Texto (primeras páginas del pliego):\n{content}\n\nDevuelve SOLO JSON: {{"requirements": [ {{"name": "...", "description": "...", "type": "legal|technic|economic" }}, ... ] }}. Pero no como markdown, para texto plano. Si lo envias como markdown se muere un gatito'),
+    ("user", 'Texto (primeras páginas del pliego):\n{content}\n\nDevuelve SOLO JSON: {{"requirements": [ {{"name": "...", "description": "...", "type": "legal|technic|economic" }}, ... ] }}. Pero no como markdown, para texto plano. Si lo envias como markdown se muere un gatito')
 ])
 
+PROMPT_checklist = ChatPromptTemplate.from_messages([
+    ("system", "Eres un experto analizando propuestas y requerimientos. Harás una comparativa y enlistarás por secciones Legales, Técnicas y Económicas. Deberás en cada sección mencionar el requerimiento y si se está mencionando o no. Como es una checklist pondrás Cumple, No Cumple, Revisar"),
+    ("user", 'Devuelve SOLO JSON: {{"checklist": [ {{"name": "...", "description": "...", "type": "legal|technic|economic","status": "...": }}, ... ] }}. Pero no como markdown, para texto plano. Si lo envias como markdown se muere un gatito')
+])
 
 def generate_requirements_from_text(text: str) -> List[Dict[str, Any]]:
-    print('aun no paso')
     llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
-    msgs = PROMPT.format_messages(content=text[:8000])
+    msgs = PROMPT.format_messages(content=text)
     res = llm.invoke(msgs)
     raw = res.content if hasattr(res, "content") else res
     try:
@@ -40,6 +43,29 @@ def generate_requirements_from_text(text: str) -> List[Dict[str, Any]]:
                 "type": t,
             })
         return out
+    except Exception as e:
+        print(f"Error: {e}")
+        return []
+
+def generate_unique_requirements(list_requerimientos):
+    return
+
+def requeriments_cheklist(dict1,dict2):
+    print('Ingresé a la checklist')
+    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
+    requeriments='Requerimientos:'+str(dict1)
+    proposual='Propuesta:'+str(dict2)
+    msgs = PROMPT_checklist.format_messages(content=requeriments+'-'+proposual)
+    res = llm.invoke(msgs)
+    raw = res.content if hasattr(res, "content") else res
+    try:
+        data = json.loads(raw)
+        items = data.get("checklist", [])
+        if items:
+            return items
+        else: 
+            out: List[Dict[str, Any]] = []
+            return out
     except Exception as e:
         print(f"Error: {e}")
         return []
