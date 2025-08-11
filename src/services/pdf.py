@@ -1,20 +1,40 @@
 from __future__ import annotations
-from pypdf import PdfReader
 from io import BytesIO
+from pypdf import PdfReader
 
 
 class PDFError(Exception):
+    """Error específico para fallos de extracción PDF."""
     pass
 
 
-def extract_text(file_bytes: bytes, max_chars: int = 200_000) -> str:
+def extract_text(path: str) -> str:
+    """
+    Extrae texto de TODO el PDF usando solo pypdf.
+    - Si una página contiene solo imagen, retornará "" para esa página.
+    - Si todas las páginas son imagen, el resultado puede ser "".
+    :param path: Ruta al archivo PDF (relativa o absoluta).
+    :return: Texto concatenado de todas las páginas (sin truncar).
+    :raises PDFError: Si ocurre un error de lectura o parseo.
+    """
     try:
-        reader = PdfReader(BytesIO(file_bytes))
-        texts = []
+        with open(path, "rb") as f:
+            pdf_bytes = f.read()
+
+        reader = PdfReader(BytesIO(pdf_bytes))
+
+        textos = []
         for page in reader.pages:
-            t = page.extract_text() or ""
-            texts.append(t)
-        content = "\n\n".join(texts)
-        return content[:max_chars]
+            try:
+                t = page.extract_text() or ""
+            except Exception:
+                t = ""
+            textos.append(t.strip())
+
+        return "\n\n".join(textos).strip()
+
     except Exception as e:
-        raise PDFError(f"PDF extract error: {e}")
+        raise PDFError(f"Error de extracción PDF: {e}")
+
+texto=extract_text('src/uploads/proposers/EJEMPLO DE CONTRATO - RETO 1.pdf')
+print(texto)

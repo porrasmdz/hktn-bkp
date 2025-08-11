@@ -88,7 +88,7 @@ async def analyze_proposal(
 
     data = await file.read()
 
-    uploads_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads"))
+    uploads_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads/proposers"))
     os.makedirs(uploads_dir, exist_ok=True)
 
     name, ext = os.path.splitext(file.filename)
