@@ -151,7 +151,6 @@ def detail():
 
     
     if st.button("Contrato Guiado"):
-        creating_contract = True
         st.success("Contrato (simulado) generado correctamente.")
 
 
@@ -159,7 +158,6 @@ def detail():
     st.subheader("Validar Contrato")
     uploaded_file = st.file_uploader("Subir contrato", type=["pdf", "docx"])
     if uploaded_file is not None:
-        validating_contract = True
         st.subheader("Checklist de Tareas")
         st.subheader("Riesgos encontrados")
             

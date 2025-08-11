@@ -21,9 +21,10 @@ login = login_view
 logout_page = st.Page("pages/access.py", title="Cerrar sesión", icon=":material/logout:")
 
 licitador_pages = [
-    st.Page("pages/home.py", title="Licitaciones", default=(st.session_state.user_role=="licitador")),
+    st.Page("pages/offers.py", title="Oferta", default=(st.session_state.user_role=="licitador")),
+    
+    st.Page("pages/home.py", title="Licitaciones"),
     st.Page("pages/licitation_detail.py", title="Lic Detalle"),
-  
 ]
 oferente_pages = [
     
