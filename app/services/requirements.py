@@ -3,7 +3,7 @@ from typing import List, Dict, Any
 from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate
 
-from src.config import settings
+from app.config import settings
 
 
 PROMPT = ChatPromptTemplate.from_messages([

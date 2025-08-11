@@ -122,6 +122,7 @@ table(ProposalProfile) {
   + id : int
   + licitation_id : int
   + company_id : int
+  + path : string
   
   + is_ruc_registered : boolean
   + is_sercop_registered : boolean

@@ -6,8 +6,8 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 
-from src.config import settings
-from src.ontology import infer_section, DEFAULT_ONTOLOGY
+from app.config import settings
+from app.ontology import infer_section, DEFAULT_ONTOLOGY
 
 
 def _hash_id(text: str) -> str:

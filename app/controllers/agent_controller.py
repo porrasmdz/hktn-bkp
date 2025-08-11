@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import Optional, Dict, Any
 
-from src.ontology import load_ontology
-from src.services.pdf import extract_text
-from src.services.rag import get_vs, ingest_text
-from src.agents.agent_builder import build_agent_with_context, make_retriever_tools, default_toolkit
+from app.ontology import load_ontology
+from app.services.pdf import extract_text
+from app.services.rag import get_vs, ingest_text
+from app.agents.agent_builder import build_agent_with_context, make_retriever_tools, default_toolkit
 
 ANALYZE_INSTRUCTIONS = (
     "Analiza el documento. Identifica requisitos legales, técnicos y económicos."
@@ -76,7 +76,7 @@ def compare_pdfs(
     doc_b = ingest_text(vs, text_b, meta_base={"tipo": "propuesta", "doc_id": f"B-{name_b}"}, ontology=ontology)
 
     tools = []
-    from src.services.rag import retriever_for_doc, retriever_for_standard
+    from app.services.rag import retriever_for_doc, retriever_for_standard
     from langchain.tools.retriever import create_retriever_tool
 
     doc_tool_a = create_retriever_tool(

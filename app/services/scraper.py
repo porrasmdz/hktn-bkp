@@ -2,7 +2,7 @@ from __future__ import annotations
 import requests
 from typing import Dict, Any, List
 
-from src.config import settings
+from app.config import settings
 
 
 def _post_json(base: str, path: str, data: Dict[str, Any] | None = None, timeout: int = 60):

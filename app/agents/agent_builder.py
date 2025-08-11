@@ -5,7 +5,7 @@ from langchain.agents import initialize_agent, AgentType
 from langchain_openai import ChatOpenAI
 from langchain.tools.retriever import create_retriever_tool
 
-from src.config import settings
+from app.config import settings
 
 BASE_SYSTEM = (
     "Eres un analista de licitaciones."
@@ -33,7 +33,7 @@ def build_agent_with_context(tools, ontology: Dict[str, Any]):
 
 
 def make_retriever_tools(vs, doc_id: str, std_version: Optional[str] = None):
-    from src.services.rag import retriever_for_doc, retriever_for_standard
+    from app.services.rag import retriever_for_doc, retriever_for_standard
 
     doc_ret = retriever_for_doc(vs, doc_id)
     doc_tool = create_retriever_tool(
