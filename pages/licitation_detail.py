@@ -130,18 +130,23 @@ def detail():
         df_technic = df_reqs#[df_reqs["type"] == "technic"]
         # df_other = df_reqs[~df_reqs["type"].isin(["legal", "economic", "technic"])]
 
-        tab1, tab2, tab3 = st.tabs(["Legales", "Económicos", "Técnicos"])
-
+        col1, col2, col3 = st.columns(3)
         df_cols = ['name', 'description']
 
-        with tab1:
+        with col1:
+            st.markdown("**Legales**")
             st.dataframe(df_legal[df_cols] if not df_legal.empty else pd.DataFrame(columns=df_reqs[df_cols].columns))
 
-        with tab2:
+        with col2:
+            st.markdown("**Económicos**")
             st.dataframe(df_economic[df_cols] if not df_economic.empty else pd.DataFrame(columns=df_reqs[df_cols].columns))
 
-        with tab3:
+        with col3:
+            st.markdown("**Técnicos**")
             st.dataframe(df_technic[df_cols] if not df_technic.empty else pd.DataFrame(columns=df_reqs[df_cols].columns))
+
+      
+
     elif files:
         st.warning("Extrayendo requerimientos de los pliegos.")
         requirements = []
