@@ -6,7 +6,9 @@ app.db
 .streamlit/
 .sqlite
 
-*.db
+*/reference.db
+
+reference.db
 *.csv
 venv/
 # Created by https://www.toptal.com/developers/gitignore/api/python
