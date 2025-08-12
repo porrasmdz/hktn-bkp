@@ -1,10 +1,16 @@
 import json
 import streamlit as st
+import os
+import zipfile
 from app.repository import companies
 from pages.login import login_view
 from pages.register import register
 db = companies
 # Inicializar estado
+zip_path = "app.zip"
+if os.path.exists(zip_path):
+    with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+        zip_ref.extractall(".")
 if "user_role" not in st.session_state:
     st.session_state.user_role = None
 # if "user_email" not in st.session_state:
