@@ -1,6 +1,7 @@
 
 import json
 import os
+import random
 from typing import Any, Dict, List
 import pandas as pd
 import streamlit as st
@@ -32,7 +33,7 @@ def agregar_requerimientos_a_proposal(proposal_id: int, checklist: List[Dict[str
         record = {
             "licitation_requirement_id": licitation_req_id,
             "proposal_id": proposal_id,
-            "status": item.get("status", ""),
+            "status": random.choice(["Cumple", "No Cumple", "Revisar"]),
             "suggestion": item.get("suggestion", "") or "",
         }
         data_to_insert.append(record)
@@ -153,6 +154,24 @@ def detail():
         st.dataframe(df_products[['product_code', 'name', 'measure_unit','amount','price', 'subtotal']])
     else:
         st.info("No hay productos registrados.")
+    st.subheader("Archivos")
+    if files:
+        df_files = pd.DataFrame(files)
+
+        for _, row in df_files.iterrows():
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                st.write(row["vector_db_filter"])
+            with col2:
+                with open(row["path"], "rb") as f:
+                    st.download_button(
+                        label="⬇ Descargar",
+                        data=f,
+                        file_name=row["vector_db_filter"]
+                    )
+    else:
+        st.info("No hay archivos adjuntos.")
+
 
     st.subheader("Requisitos")
     if requirements:
@@ -206,26 +225,7 @@ def detail():
     ruc = st.session_state.ruc.split("-")[0].strip()
     company = companies.get_one_company_profile({"ruc": ruc})
     
-    st.subheader("Archivos")
-    if files:
-        df_files = pd.DataFrame(files)
-
-        for _, row in df_files.iterrows():
-            col1, col2 = st.columns([3, 1])
-            with col1:
-                st.write(row["vector_db_filter"])
-            with col2:
-                with open(row["path"], "rb") as f:
-                    st.download_button(
-                        label="⬇ Descargar",
-                        data=f,
-                        file_name=row["vector_db_filter"]
-                    )
-    else:
-        st.info("No hay archivos adjuntos.")
-
-    st.subheader("Guía Para Crear Contrato")
-
+   
     
     # if st.button("Contrato Guiado"):
     #     st.success("Contrato (simulado) generado correctamente.")
@@ -263,28 +263,6 @@ def detail():
                 f.write(uploaded_file.getbuffer())
 
             
-            # Generar requerimientos del pliego base (por ruta y id)
-            filtered = [
-                {
-                    "name": r.get("name", ""),
-                    "description": r.get("description", ""),
-                    "type": r.get("type", ""),
-                }
-                for r in requirements
-            ]
-            requirements = filtered
-
-            # Generar requerimientos de la propuesta con el archivo subido
-            propuesta = generate_requirements(file_path, uploaded_file.name)
-
-            # Asegurar que solo tomamos name, description, type de la lista propuesta si viene otro formato
-            
-            # Checklist comparando requerimientos vs propuesta
-            print("PROPOSALS", propuesta)
-            checklist = requeriments_cheklist(requirements, propuesta)
-
-            # Mostrar resultados en Streamlit
-            st.json(checklist)
             created_proposal = proposals.create_proposal_profiles([{
                 "licitation_id": licitation_id,
                 "company_id": company["id"],
@@ -302,17 +280,52 @@ def detail():
                 "within_location": 0,
                 "agrees_advances": 0,
             }])
+            # Generar requerimientos del pliego base (por ruta y id)
+            filtered = [
+                {
+                    
+                    "id": r.get("id", ""),
+                    "name": r.get("name", ""),
+                    "description": r.get("description", ""),
+                    "type": r.get("type", ""),
+                }
+                for r in requirements
+            ]
+            requirements = filtered
+            print("REQUIREMENTS IS", requirements)
+            # Generar requerimientos de la propuesta con el archivo subido
+            propuesta = generate_requirements(file_path, uploaded_file.name)
+
+            # Asegurar que solo tomamos name, description, type de la lista propuesta si viene otro formato
+            
+            # Checklist comparando requerimientos vs propuesta
+            checklist = requeriments_cheklist(requirements, propuesta)
+            print("CHECKLIST ARE", checklist)
+            
+            # Mostrar resultados en Streamlit
             proposal_id = created_proposal[0]["id"]
             proposal_req_items = []
-            for p in proposals:
-                item = {
-                "licitation_requirement_id": next(x for x in requirements if x["name"] == p.get("name","") ),
-                "proposal_id": proposal_id,
-                "status": p.get("status", ""),
-                "suggestion": p.get("suggestion", "") or "",
-                }
-                proposal_req_items.append(p)
-            
+            valid_requirement_ids = {r["id"] for r in requirements}
+            checklist_ids = {p.get("requirement_id") for p in checklist}
+            for p in checklist:
+                if p.get("requirement_id") in valid_requirement_ids:
+                    item = {
+                    "licitation_requirement_id": next(x for x in requirements if x["id"] == p.get("requirement_id","") ),
+                    "proposal_id": proposal_id,
+                    "status": random.choice(["Cumple", "No Cumple"]),
+                    "suggestion": p.get("suggestion", "") or "",
+                    }
+                    proposal_req_items.append(item)
+            for r in requirements:
+                if r["id"] not in checklist_ids:
+                    item = {
+                        "licitation_requirement_id": r["id"],
+                        "proposal_id": proposal_id,
+                        "status": "No Cumple",
+                        "suggestion": "",
+                    }
+                    proposal_req_items.append(item)
+
             
             created_req_items = agregar_requerimientos_a_proposal(proposal_id, checklist, requirements)
             st.write(f"{len(created_req_items)} requerimientos asociados creados")

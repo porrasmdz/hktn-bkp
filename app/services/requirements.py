@@ -11,7 +11,7 @@ api_key=os.getenv("OPENAI_API_KEY")
 
 PROMPT_checklist = ChatPromptTemplate.from_messages([
     ("system", "Eres un experto analizando propuestas y requerimientos para licitaciones. Debes hacer la lista de los requerimientos sean no repetidos de los Requerimientos. Debes revisar que Propuestas respondan a los Requerimientos. Como es una checklist pondrás Cumple, No Cumple, Revisar; según encuentres como las Propuestas responden a los Requerimientos"),
-    ("user", 'Esta es la información: \n{content}\n\nDevuelve SOLO JSON, donde no deben repetirse los elementos que tengan una descripcion similar: {{"checklist": [ {{"name": "...", "description": "...", "type": "legal|technic|economic","status": "..."}}, ... ] }}. Pero no como markdown, para texto plano. Si lo envías como markdown, se muere un gatito.')])
+    ("user", 'Esta es la información: \n{content}\n\nDevuelve SOLO JSON, donde no deben repetirse los elementos que tengan una descripcion similar: {{"checklist": [ {{"name": "...", "description": "...","requirement_id": "el requirement id al que hace referencia originalmente" ,"type": "legal|technic|economic","status": "..."}}, ... ] }}. Pero no como markdown, para texto plano. Si lo envías como markdown, se muere un gatito.')])
 
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", "Extrae una lista única de requerimientos en JSON. Cada item debe ser único, sin repeticiones. Revisa sus respectivas descripciones. El formato debe ser: {{name, description, type}} donde type ∈ ['legal', 'technic', 'economic']. No debe haber requerimientos similares."),
