@@ -1,14 +1,49 @@
 
 import json
+import os
+from typing import Any, Dict, List
 import pandas as pd
 import streamlit as st
 from app.components.charts import gantt_chart
 from app.repository.companies import get_one_user, get_one_company_profile 
-from app.services.requirements import generate_requirements_from_text
+from app.services.requirements import generate_requirements, generate_requirements_from_text, requeriments_cheklist
 from app.services.pdf import extract_text_by_page
 
-from app.repository import licitations, companies
+from app.repository import licitations, companies, proposals
+def agregar_requerimientos_a_proposal(proposal_id: int, checklist: List[Dict[str, str]], requirements: List[Dict[str, Any]]):
+    """
+    Crea registros en proposal_licitation_requirements para cada item del checklist,
+    relacionándolos con proposal_id y licitation_requirement_id.
 
+    checklist: lista con items que incluyen 'name', 'status', etc.
+    requirements: lista con requerimientos originales, debe incluir 'id' y 'name'.
+    """
+
+    # Crear un mapping de nombre de requerimiento a su id para buscar licitation_requirement_id
+    name_to_id = {r.get("name"): r.get("id") for r in requirements if r.get("id")}
+
+    data_to_insert = []
+    for item in checklist:
+        licitation_req_id = name_to_id.get(item.get("name"))
+        if not licitation_req_id:
+            # Si no encuentras id, omites o asignas None/0
+            continue
+
+        record = {
+            "licitation_requirement_id": licitation_req_id,
+            "proposal_id": proposal_id,
+            "status": item.get("status", ""),
+            "suggestion": item.get("suggestion", "") or "",
+        }
+        data_to_insert.append(record)
+
+    if data_to_insert:
+        print("DATA TO INSERT IS ", data_to_insert)
+        created_items = proposals.create_proposal_licitation_requirements(data_to_insert)
+        return created_items
+    
+    print("GOT NO DATA TO INSERT")
+    return []
 st.set_page_config(
     page_title="SIGLO| Detalle",
 )
@@ -122,12 +157,14 @@ def detail():
     st.subheader("Requisitos")
     if requirements:
         df_reqs = pd.DataFrame(requirements)
+        df_reqs = df_reqs.drop_duplicates(subset=["description"], keep="first")
+
         _format_unix_cols(df_reqs, ["created_at", "updated_at"])
 
         # Filtrar por tipo
         df_legal = df_reqs[df_reqs["type"] == "legal"]
         df_economic = df_reqs[df_reqs["type"] == "economic"]
-        df_technic = df_reqs#[df_reqs["type"] == "technic"]
+        df_technic = df_reqs[df_reqs["type"] == "technic"]
         # df_other = df_reqs[~df_reqs["type"].isin(["legal", "economic", "technic"])]
 
         col1, col2, col3 = st.columns(3)
@@ -153,7 +190,7 @@ def detail():
         for file in files:
             requirements.extend( get_requirements_from_file(file["path"], file["vector_db_filter"]))
         for req in requirements:
-            print(req)
+
             licitations.create_licitation_requirements([{
                 "licitation_id": licitation_id,
     
@@ -166,7 +203,9 @@ def detail():
     else:
         st.info("No hay requisitos registrados.")
         
-
+    ruc = st.session_state.ruc.split("-")[0].strip()
+    company = companies.get_one_company_profile({"ruc": ruc})
+    
     st.subheader("Archivos")
     if files:
         df_files = pd.DataFrame(files)
@@ -188,18 +227,99 @@ def detail():
     st.subheader("Guía Para Crear Contrato")
 
     
-    if st.button("Contrato Guiado"):
-        st.success("Contrato (simulado) generado correctamente.")
+    # if st.button("Contrato Guiado"):
+    #     st.success("Contrato (simulado) generado correctamente.")
 
+
+    existing_proposal = proposals.get_one_proposal_profile(
+        filters={"licitation_id": licitation_id},
+     
+    )
+    
+    if requirements is not None and existing_proposal:
+        if st.button("Eliminar propuesta", type="primary"):
+            proposals.delete_proposal_profiles([existing_proposal["id"]])
+            st.success("✅ Propuesta eliminada correctamente.")
+        st.subheader("Checklist de Tareas")
+        existing_reqs = proposals.list_proposal_licitation_requirements(
+            ["*"], {"proposal_id": existing_proposal["id"]}
+        )
+        print(existing_reqs, existing_proposal)
+        if existing_reqs.data is not None and len(existing_reqs.data) > 0:
+            reqs_df = pd.DataFrame(existing_reqs.data)
+            st.dataframe(reqs_df)
+        else:
+            st.info("No hay resultados en el Checklist de tareas")
+    elif requirements: 
+        
+        st.subheader("Validar Contrato")
+        uploaded_file = st.file_uploader("Subir contrato", type=["pdf", "docx"])
+        if uploaded_file is not None:
+            st.warning("Extrayendo datos del archivo....")
+            save_dir = "uploads/proposals"
+            os.makedirs(save_dir, exist_ok=True)
+            file_path = os.path.join(save_dir, uploaded_file.name)
+            with open(file_path, "wb") as f:
+                f.write(uploaded_file.getbuffer())
+
+            
+            # Generar requerimientos del pliego base (por ruta y id)
+            filtered = [
+                {
+                    "name": r.get("name", ""),
+                    "description": r.get("description", ""),
+                    "type": r.get("type", ""),
+                }
+                for r in requirements
+            ]
+            requirements = filtered
+
+            # Generar requerimientos de la propuesta con el archivo subido
+            propuesta = generate_requirements(file_path, uploaded_file.name)
+
+            # Asegurar que solo tomamos name, description, type de la lista propuesta si viene otro formato
+            
+            # Checklist comparando requerimientos vs propuesta
+            print("PROPOSALS", propuesta)
+            checklist = requeriments_cheklist(requirements, propuesta)
+
+            # Mostrar resultados en Streamlit
+            st.json(checklist)
+            created_proposal = proposals.create_proposal_profiles([{
+                "licitation_id": licitation_id,
+                "company_id": company["id"],
+                "path": file_path,
+                "is_ruc_registered": 0,
+                "is_sercop_registered": 0,
+                "is_supercias_enabled": 0,
+                "has_sercop_experience": 0,
+                "agrees_conditions": 0,
+                "has_materials": 0,
+                "has_teams": 0,
+                "has_certs": 0,
+                "within_budget": 0,
+                "finantial_solvence": 0,
+                "within_location": 0,
+                "agrees_advances": 0,
+            }])
+            proposal_id = created_proposal[0]["id"]
+            proposal_req_items = []
+            for p in proposals:
+                item = {
+                "licitation_requirement_id": next(x for x in requirements if x["name"] == p.get("name","") ),
+                "proposal_id": proposal_id,
+                "status": p.get("status", ""),
+                "suggestion": p.get("suggestion", "") or "",
+                }
+                proposal_req_items.append(p)
+            
+            
+            created_req_items = agregar_requerimientos_a_proposal(proposal_id, checklist, requirements)
+            st.write(f"{len(created_req_items)} requerimientos asociados creados")
+            print("CREADOS DEBERIA RE RENDERIZARSE")
+            st.rerun()
 
         
-    st.subheader("Validar Contrato")
-    uploaded_file = st.file_uploader("Subir contrato", type=["pdf", "docx"])
-    if uploaded_file is not None:
-        st.subheader("Checklist de Tareas")
-        st.subheader("Riesgos encontrados")
-            
-            # st.success("Contrato (simulado) validado correctamente.")
 
 if __name__ == "__main__":
     detail()

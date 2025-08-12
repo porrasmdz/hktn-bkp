@@ -20,6 +20,8 @@ def extract_text_by_page(path: str, document_id: str) -> list:
 
         # Iterar por cada página del PDF
         for page_number, page in enumerate(reader.pages, start=1):
+            if(page_number > 1):
+                return pages_json
             try:
                 # Extraer texto de la página
                 content = page.extract_text() or ""

@@ -4,8 +4,10 @@ from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate
 from app.services.pdf import extract_text_by_page
 import json 
-
+import os
 from app.config import settings
+
+api_key=os.getenv("OPENAI_API_KEY")
 
 PROMPT_checklist = ChatPromptTemplate.from_messages([
     ("system", "Eres un experto analizando propuestas y requerimientos para licitaciones. Debes hacer la lista de los requerimientos sean no repetidos de los Requerimientos. Debes revisar que Propuestas respondan a los Requerimientos. Como es una checklist pondrás Cumple, No Cumple, Revisar; según encuentres como las Propuestas responden a los Requerimientos"),
@@ -15,8 +17,8 @@ PROMPT = ChatPromptTemplate.from_messages([
     ("system", "Extrae una lista única de requerimientos en JSON. Cada item debe ser único, sin repeticiones. Revisa sus respectivas descripciones. El formato debe ser: {{name, description, type}} donde type ∈ ['legal', 'technic', 'economic']. No debe haber requerimientos similares."),
     ("user", 'Texto (primeras páginas del pliego):\n{content}\n\nDevuelve SOLO JSON en formato plano, no como markdown: {{"requirements": [ {{"name": "...", "description": "...", "type": "legal|technic|economic" }} ] }}. Si lo envías como markdown, se muere un gatito.')])
 
-'''def generate_requirements_from_text(text: str) -> List[Dict[str, Any]]:
-    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
+def generate_requirements_from_text(text: str) -> List[Dict[str, Any]]:
+    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, openai_api_key=api_key)
     msgs = PROMPT.format_messages(content=text)
     res = llm.invoke(msgs)
     raw = res.content if hasattr(res, "content") else res
@@ -45,11 +47,11 @@ PROMPT = ChatPromptTemplate.from_messages([
         return out
     except Exception as e:
         print(f"Error: {e}")
-        return []'''
+        return []
 
 def requeriments_cheklist(dict1,dict2):
     print('Ingresé a la checklist')
-    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
+    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, openai_api_key=api_key)
     requeriments='Requerimientos:'+str(dict1)
     proposual='Propuesta:'+str(dict2)
     msgs = PROMPT_checklist.format_messages(content=requeriments+'-'+proposual)
@@ -69,7 +71,7 @@ def requeriments_cheklist(dict1,dict2):
 
 def generate_unique_requirements(list1):
     print('Ingresé al unique')
-    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
+    llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, openai_api_key=api_key)
     in_revision='Requerimientos:'+str(list1)
     msgs = PROMPT_checklist.format_messages(content=in_revision)
     res = llm.invoke(msgs)
@@ -94,7 +96,7 @@ def generate_requirements(path: str, document_id: str) -> List[Dict[str, Any]]:
     requeriments=[]
 
     for hoja in contenido_hojas:
-        llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
+        llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, openai_api_key=api_key)
         msgs = PROMPT.format_messages(content=hoja['contenido'])
         res = llm.invoke(msgs)
         raw = res.content if hasattr(res, "content") else res
