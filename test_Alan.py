@@ -1,4 +1,4 @@
-from app.services.requirements import generate_requirements_from_text,requeriments_cheklist
+from app.services.requirements import requeriments_cheklist,generate_requirements
 from app.services.pdf import extract_text_by_page
 
 #Generar requerimientos:
@@ -32,7 +32,7 @@ print(checklist)
 ]
 '''
 #Caso de enviar cosas diferentes:
-
+'''
 requeriments=[]
 texto_licitation=[{"id": "1","page": '1',"contenido": "Si tu me atrasas del tiempo que estamos acordando trabajar juntos como siempre, se te deberá cobrar el 0.1% de lo que me pagarás"},
                 {"id": "3","page": '3',"contenido": "Necesito que acabes el proyecto en 12 meses"},
@@ -54,7 +54,7 @@ for hoja in texto_propuesta:
 checklist = requeriments_cheklist(requeriments, propuesta)
 print(checklist)
 
-'''[
+[
     {'name': 'Penalización por retraso', 'description': 'Se cobrará un 0.1% del monto acordado si hay un retraso en el tiempo de trabajo', 'type': 'legal', 'status': 'Cumple'}, 
     {'name': 'Plazo de entrega', 'description': 'El proyecto debe ser completado en un plazo de 12 meses.', 'type': 'legal', 'status': 'No Cumple'}, 
     {'name': 'Licencia internacional sobre la protección ambiental', 'description': 'Se requiere una licencia internacional de tipo 55 que garantice el cumplimiento de las normativas ambientales.', 'type': 'legal', 'status': 'Revisar'}, 
@@ -73,9 +73,20 @@ print(checklist)
     {'name': 'Penalización por retraso', 'description': 'Si hay un atraso en el tiempo acordado, se cobrará el 0.1% del monto a pagar.', 'type': 'legal', 'status': 'Cumple'}, 
     {'name': 'Duración del proyecto', 'description': 'Necesito que acabes el proyecto en 12 meses', 'type': 'legal', 'status': 'No Cumple'}, 
     {'name': 'Licencia internacional sobre la protección ambiental', 'description': 'Deben tener una licencia internacional sobre la protección ambiental de tipo 55', 'type': 'legal', 'status': 'Revisar'}, 
-    {'name': 'Experiencia en montañas grandes', 'description': 'Demostrar experiencia previa en proyectos relacionados con montañas grandes.', 'type': 'technic', 'status': 'Revisar'}]'''
+    {'name': 'Experiencia en montañas grandes', 'description': 'Demostrar experiencia previa en proyectos relacionados con montañas grandes.', 'type': 'technic', 'status': 'Revisar'}]
 
 [
     {'name': 'Penalización por retraso', 'description': 'Si hay un atraso en el tiempo acordado, se cobrará el 0.1% del monto a pagar.', 'type': 'legal', 'status': 'Cumple'}, 
     {'name': 'Duración del proyecto', 'description': 'Necesito que acabes el proyecto en 12 meses', 'type': 'legal', 'status': 'No Cumple'}, 
-    {'name': 'Licencia internacional sobre la protección ambiental', 'description': 'Deben tener una licencia internacional sobre la protección ambiental de tipo 55', 'type': 'legal', 'status': 'Revisar'}]
+    {'name': 'Licencia internacional sobre la protección ambiental', 'description': 'Deben tener una licencia internacional sobre la protección ambiental de tipo 55', 'type': 'legal', 'status': 'Revisar'}]'''
+
+#Funciones desde el path
+
+requeriments_path='uploads/proposals/EJEMPLO DE CONTRATO - RETO 1.pdf'
+propuesta_path='uploads/proposals/EJEMPLO DE CONTRATO - RETO 1 copy.pdf'
+
+requeriments=generate_requirements(requeriments_path,'1')
+propuesta=generate_requirements(propuesta_path,'2')
+
+checklist = requeriments_cheklist(requeriments, propuesta)
+print(checklist)
