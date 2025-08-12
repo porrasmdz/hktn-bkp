@@ -1,7 +1,33 @@
 from datetime import datetime
+import json
 import time
 import sqlite3
+
+import pandas as pd
 from migrations import SCHEMA
+
+def importar_csv_a_supercias(path_csv, db_path="app.db"):
+    # Leer CSV con separador ;
+    df = pd.read_csv(path_csv, sep=";")
+
+    # Conexión SQLite
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+
+    for _, row in df.iterrows():
+        ruc = str(row['RUC']).strip()  # Asegura que RUC sea string limpio
+        # Tomar todas las columnas menos 'RUC'
+        data_dict = row.drop('RUC').to_dict()
+        # Convertir a JSON string
+        data_json = json.dumps(data_dict, ensure_ascii=False)
+
+        # Insertar en la tabla
+        cur.execute("""
+            INSERT INTO SUPERCIAS_scraping_data (ruc, data) VALUES (?, ?)
+        """, (ruc, data_json))
+
+    conn.commit()
+    conn.close()
 
 licitation_profile_factory = [{
     "id": 1,
@@ -174,3 +200,6 @@ INSERT INTO licitation_files (
 conn.commit()
 conn.close()
 
+
+
+importar_csv_a_supercias("app/database/directorio_companias.csv")

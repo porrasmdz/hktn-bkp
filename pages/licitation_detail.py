@@ -115,7 +115,7 @@ def detail():
     if products:
         df_products = pd.DataFrame(products)
         _format_unix_cols(df_products, ["created_at", "updated_at"])
-        st.dataframe(df_products[['product_code', 'name', 'description', 'measure_unit','amount']])
+        st.dataframe(df_products[['product_code', 'name', 'measure_unit','amount','price', 'subtotal']])
     else:
         st.info("No hay productos registrados.")
 

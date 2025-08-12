@@ -49,8 +49,8 @@ def create_scraping_company():
 
 def register():
     st.title("Registrarse")
-    if st.button("TEST: Crear Compañía en Scraping Data"):
-        create_scraping_company()
+    # if st.button("TEST: Crear Compañía en Scraping Data"):
+    #     create_scraping_company()
     not_ruc = True
     if not_ruc:
         st.info("Para ingresar al sistema necesitamos validar su ruc")
@@ -73,7 +73,7 @@ def register():
                 company_found = result.data[0]
                 company_data = json.loads(company_found["data"])
                 
-                st.success(f"Empresa encontrada: {company_found['ruc']} - {company_data["social_reason"]}")
+                st.success(f"Empresa encontrada: {company_found['ruc']} - {company_data["NOMBRE"]}")
                 st.session_state.company_found = company_found
             else:
                 st.error("No se encontró ninguna empresa con ese RUC.")
@@ -108,25 +108,26 @@ def register():
             user_id = created_users[0]["id"]
 
             # 2️⃣ Crear company_profile usando datos del scraping
+            # TEST COMPANY: 1790340155001
+
             cd = st.session_state.company_found
             ruc = cd["ruc"]
             cd = json.loads(cd["data"])
             new_company_profile = {
                 "user_id": user_id,
                 "ruc": ruc,
-                "social_reason": cd.get("social_reason", ""),
-                "legal_situation": cd.get("legal_situation", ""),
-                "constitution_date": cd.get("constitution_date", None),
-                "company_type": cd.get("company_type", ""),
-                "country": cd.get("country", ""),
-                "city": cd.get("city", ""),
-                "region": cd.get("region", ""),
-                "province": cd.get("province", ""),
-                "canton": cd.get("canton", ""),
-                "main_economic_activity": cd.get("main_economic_activity", ""),
-                "suscripted_capital": cd.get("suscripted_capital", 0),
-                "supercias_compliant": cd.get("supercias_compliant", 0),
-                "sri_compliant": cd.get("sri_compliant", 0)
+                "social_reason": cd.get("NOMBRE", ""),
+                "legal_situation": cd.get("SITUACIÓN LEGAL", ""),
+                "constitution_date": cd.get("FECHA_CONSTITUCION", None),
+                "company_type": cd.get("TIPO", ""),
+                "country": cd.get("PAÍS", ""),
+                "city": cd.get("CIUDAD", ""),
+                "region": cd.get("REGIÓN", ""),
+                "province": cd.get("PROVINCIA", ""),
+                "canton": cd.get("CANTÓN", ""),
+                "main_economic_activity": cd.get("CIIU NIVEL 6", ""),
+                "supercias_compliant": 1 if cd.get("ÚLTIMO BALANCE", 0) > 2023  else 0,
+                "sri_compliant": 1
             }
             created_profile = db.create_company_profiles([new_company_profile])
 
