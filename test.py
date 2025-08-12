@@ -8,6 +8,5 @@ contenido_hojas=extract_text_by_page('uploads/proposals/EJEMPLO DE CONTRATO - RE
 
 for hoja in contenido_hojas:
     hoja=contenido_hojas[0]['contenido']
-    requerimientos.append(generate_requirements_from_text(hoja))
+    requerimientos.extend(generate_requirements_from_text(hoja))
     
-print(requerimientos)

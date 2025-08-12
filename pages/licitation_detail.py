@@ -4,6 +4,8 @@ import pandas as pd
 import streamlit as st
 from app.components.charts import gantt_chart
 from app.repository.companies import get_one_user, get_one_company_profile 
+from app.services.requirements import generate_requirements_from_text
+from app.services.pdf import extract_text_by_page
 
 from app.repository import licitations, companies
 
@@ -17,6 +19,17 @@ def _format_unix_cols(df: pd.DataFrame, cols: list):
             # proteger contra nulos
             df[c] = pd.to_datetime(df[c].fillna(0).astype(int), unit="s", errors="coerce")
     return df
+
+def get_requirements_from_file(path: str, doc_name: str):
+    requerimientos = []
+    contenido_hojas=extract_text_by_page(path,doc_name)
+
+    for index, hoja in enumerate(contenido_hojas[:5]):
+        print(f'File: {doc_name} | Hoja: {index + 1} / {len(contenido_hojas)}')
+        hoja=hoja['contenido']
+        requerimientos.extend(generate_requirements_from_text(hoja))
+    return requerimientos
+        
 
 def detail():
     if st.session_state.ruc is not None:
@@ -117,35 +130,55 @@ def detail():
         df_technic = df_reqs#[df_reqs["type"] == "technic"]
         # df_other = df_reqs[~df_reqs["type"].isin(["legal", "economic", "technic"])]
 
-        col1, col2, col3 = st.columns(3)
-        df_cols = ['name']
+        tab1, tab2, tab3 = st.tabs(["Legales", "Económicos", "Técnicos"])
 
-        with col1:
-            st.markdown("**Legales**")
+        df_cols = ['name', 'description']
+
+        with tab1:
             st.dataframe(df_legal[df_cols] if not df_legal.empty else pd.DataFrame(columns=df_reqs[df_cols].columns))
 
-        with col2:
-            st.markdown("**Económicos**")
+        with tab2:
             st.dataframe(df_economic[df_cols] if not df_economic.empty else pd.DataFrame(columns=df_reqs[df_cols].columns))
 
-        with col3:
-            st.markdown("**Técnicos**")
+        with tab3:
             st.dataframe(df_technic[df_cols] if not df_technic.empty else pd.DataFrame(columns=df_reqs[df_cols].columns))
-
-      
-
+    elif files:
+        st.warning("Extrayendo requerimientos de los pliegos.")
+        requirements = []
+        for file in files:
+            requirements.extend( get_requirements_from_file(file["path"], file["vector_db_filter"]))
+        for req in requirements:
+            print(req)
+            licitations.create_licitation_requirements([{
+                "licitation_id": licitation_id,
+    
+                "name": req["name"],
+                "description":req["description"],
+                "type": req["type"],
+                
+            }])
+        st.rerun()
     else:
         st.info("No hay requisitos registrados.")
-
+        
 
     st.subheader("Archivos")
     if files:
         df_files = pd.DataFrame(files)
-        st.dataframe(df_files)
 
+        for _, row in df_files.iterrows():
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                st.write(row["vector_db_filter"])
+            with col2:
+                with open(row["path"], "rb") as f:
+                    st.download_button(
+                        label="⬇ Descargar",
+                        data=f,
+                        file_name=row["vector_db_filter"]
+                    )
     else:
         st.info("No hay archivos adjuntos.")
-
 
     st.subheader("Guía Para Crear Contrato")
 

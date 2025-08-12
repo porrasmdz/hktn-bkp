@@ -13,7 +13,7 @@ PROMPT = ChatPromptTemplate.from_messages([
 
 
 def generate_requirements_from_text(text: str) -> List[Dict[str, Any]]:
-    print('aun no paso')
+    
     llm = ChatOpenAI(model=settings.OPENAI_MODEL, temperature=0, api_key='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')
     msgs = PROMPT.format_messages(content=text[:8000])
     res = llm.invoke(msgs)

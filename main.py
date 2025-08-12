@@ -66,7 +66,7 @@ if page_dict:
             st.session_state.ruc = f"{comps.data[0]['ruc']} - {comps.data[0]['social_reason']}"
         else:
             st.session_state.ruc = ""
-
+        
         st.sidebar.selectbox(
             "Compañía",
             list(f"{c['ruc']} - {c['social_reason']}" for c in comps.data) if list(comps.data) else [],

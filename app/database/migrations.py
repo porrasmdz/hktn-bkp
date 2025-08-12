@@ -97,7 +97,8 @@ CREATE TABLE IF NOT EXISTS licitation_products (
     description TEXT,
     measure_unit TEXT,
     amount NUMERIC,
-
+    price NUMERIC,
+    subtotal NUMERIC,
 
     created_at INTEGER not null default (strftime('%s','now')),
     updated_at INTEGER not null default (strftime('%s','now')),
